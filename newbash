@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+(( $# == 1 )) || { printf 'Usage: %s FILE\n' "$0" >&2; exit 2; }
+file="$1"
+
+case "$file" in
+    */*|~*) 
+        printf 'error: only plain filenames allowed in current directory\n' >&2
+        exit 3
+        ;;
+esac
+
+if [[ -s "$file" ]]; then
+    printf 'error: %s exists and is not empty\n' "$file" >&2
+    exit 1
+fi
+
+printf '%s\n' '#!/usr/bin/env bash' >"$file"
+
+chmod +x "$file"
